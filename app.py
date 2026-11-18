@@ -7,7 +7,7 @@ from flask_login import (LoginManager, UserMixin, current_user, login_required,
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
-from sqlalchemy.ext.mutable import MutableList
+from sqlalchemy.ext.mutable import MutableDict, MutableList
 
 DATA_DIR = Path(__file__).parent / "data"
 DATA_DIR.mkdir(exist_ok=True)
@@ -29,12 +29,14 @@ common_category = ("Продукты", "Кафе", "Рестораны",
                  "Одежда и обувь", "Развлечения и досуг", "Путешествия и отели", 
                  "Дом и ремонт", "Образование", "Переводы и наличные", "Разное")
 
+ABOUT_FIELDS = ["fio", "email", "phone"]
+
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(50), unique=True)
-    user_fio = db.Column(db.String(100))
-    password_hash = db.Column(db.String(200))
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(200), nullable=False)
     user_category = db.Column(MutableList.as_mutable(db.JSON))
+    about_user = db.Column(MutableDict.as_mutable(db.JSON))
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -64,13 +66,17 @@ with app.app_context():
 def register():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
-        user_fio = request.form.get("user_fio", "").strip()
         password = request.form.get("password", "")
         if not username or not password:
             return render_template("register.html",
                                    error="Введите логин и пароль")
 
-        user = User(username=username, user_fio=user_fio,user_category=[])
+        about_user = {
+            field: (request.form.get(f"about_{field}", "").strip() or None)
+            for field in ABOUT_FIELDS
+        }
+
+        user = User(username=username, about_user=about_user, user_category=[])
         user.set_password(password)
         try:
             db.session.add(user)
@@ -193,24 +199,11 @@ def edit(expens_id):
         return redirect(url_for("index"))
     return render_template("edit.html", expens=expens, all_category=all_category)
 
-def category_list_building(user_category):
-    global common_category
-    all_category = []
-    for i in common_category:
-        all_category.append(i)
-    if user_category:
-        for i in user_category:
-            all_category.append(i)
-
-    return all_category
-
-
 @app.route("/profile")
 @login_required
 def profile():
     user_category = current_user.user_category
-    user_fio = current_user.user_fio
-    return render_template("profile.html", user_category=user_category, user_fio=user_fio)
+    return render_template("profile.html", user_category=user_category, about_user=current_user.about_user)
 
 @app.route("/delete_category", methods=["POST"])
 @login_required
@@ -244,7 +237,22 @@ def statistic():
         categorys[expens.category]=0
     for expens in expenses:
         categorys[expens.category]+=expens.expens_count
+        
     return render_template("statistic.html",categorys=categorys)
+
+
+def category_list_building(user_category):
+    global common_category
+    all_category = []
+    for i in common_category:
+        all_category.append(i)
+    if user_category:
+        for i in user_category:
+            all_category.append(i)
+
+    return all_category
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)

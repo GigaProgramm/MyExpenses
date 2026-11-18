@@ -17,11 +17,13 @@
             {% if expens.category %}
             <span class="expense-category">{{ expens.category }}</span>
             {% endif %}
-            <form class="delete-form" method="post"
-                  action="{{ url_for('delete', expens_id=expens.id) }}">
-                <button type="submit" class="btn-del">Удалить</button>
-            </form>
-            <a class="btn-edit" href="{{ url_for('edit', expens_id=expens.id) }}">Редактировать</a>   
+            <div class="expense-actions">
+                <a class="btn-edit" href="{{ url_for('edit', expens_id=expens.id) }}">Редактировать</a>
+                <form class="delete-form" method="post"
+                      action="{{ url_for('delete', expens_id=expens.id) }}">
+                    <button type="submit" class="btn-del">Удалить</button>
+                </form>
+            </div>
         </li>
         {% else %}
         <li class="empty">Пока нет расходов. Добавьте первый ниже.</li>
@@ -33,7 +35,7 @@
         <select name="category">
             <option value="">Без категории</option>
             {% for category in all_category %}
-                <option value="{{ category }}">{{ category }}</option>
+            <option value="{{ category }}">{{ category }}</option>
             {% endfor %}
         </select>
         <input name="expens_date" type="date">
