@@ -2,26 +2,30 @@
 
 {% block content %}
 <div class="container">
-  <h1>Личный кабинет</h1>
-  <h2 class="section-title">Пользовательские категории</h2>
-  {% if user_category %}
-  <ul class="category-list">
+    <h1>Личный кабинет</h1>
+
+    <h2 class="section-title">ФИО пользователя:</h2>
+    <p>{{ user_fio }}</p>
+
+    <h2 class="section-title">Пользовательские категории</h2>
+    {% if user_category %}
+    <ul class="category-list">
     {% for category in user_category %}
-    <li>
-      <span>{{ category }}</span>
-      <form class="delete-form" method="post" action="{{ url_for('delete_category') }}">
-        <input type="hidden" name="category" value="{{ category }}">
-        <button type="submit" class="btn-del">Удалить</button>
-      </form>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="category-empty">Пока нет своих категорий</p>
-  {% endif %}
-  <form class="expense-form category-add" method="post" action="{{ url_for('add_category') }}">
-    <input name="new_category" placeholder="Новая категория" required>
-    <button type="submit">Добавить</button>
-  </form>
+        <li>
+        <span>{{ category }}</span>
+        <form class="delete-form" method="post" action="{{ url_for('delete_category') }}">
+         <input type="hidden" name="category" value="{{ category }}">
+            <button type="submit" class="btn-del">Удалить</button>
+        </form>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="category-empty">Пока нет своих категорий</p>
+    {% endif %}
+    <form class="expense-form category-add" method="post" action="{{ url_for('add_category') }}">
+        <input name="new_category" placeholder="Новая категория" required>
+        <button type="submit">Добавить</button>
+    </form>
 </div>
 {% endblock %}

@@ -21,5 +21,14 @@
             <span class="expense-amount">{{ categorys.values()|sum }} ₽</span>
             {% endif %}
         </ul>
+        <h2>Диаграмма расходов</h2>
+        <div class="chart-box">
+            <div class="pie" style="--p1: 25; --p2: 45;"></div>
+            <ul class="legend">
+                <li><span class="dot" style="background: #ff6384;"></span> Категория А — 25%</li>
+                <li><span class="dot" style="background: #36a2eb;"></span> Категория Б — 45%</li>
+                <li><span class="dot" style="background: #ffce56;"></span> Категория В — 30%</li>
+            </ul>
+        </div>
 </div>
 {% endblock %}

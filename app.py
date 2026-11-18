@@ -32,6 +32,7 @@ common_category = ("Продукты", "Кафе", "Рестораны",
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True)
+    user_fio = db.Column(db.String(100))
     password_hash = db.Column(db.String(200))
     user_category = db.Column(MutableList.as_mutable(db.JSON))
 
@@ -63,12 +64,13 @@ with app.app_context():
 def register():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
+        user_fio = request.form.get("user_fio", "").strip()
         password = request.form.get("password", "")
         if not username or not password:
             return render_template("register.html",
                                    error="Введите логин и пароль")
 
-        user = User(username=username,user_category=[])
+        user = User(username=username, user_fio=user_fio,user_category=[])
         user.set_password(password)
         try:
             db.session.add(user)
@@ -207,8 +209,8 @@ def category_list_building(user_category):
 @login_required
 def profile():
     user_category = current_user.user_category
-
-    return render_template("profile.html", user_category=user_category)
+    user_fio = current_user.user_fio
+    return render_template("profile.html", user_category=user_category, user_fio=user_fio)
 
 @app.route("/delete_category", methods=["POST"])
 @login_required

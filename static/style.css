@@ -599,3 +599,45 @@ h1 {
 @media (min-width: 560px) {
   .category-add input[name="new_category"] { grid-column: 1 / -1; }
 }
+
+/* Пока тестится */
+.chart-box {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-family: sans-serif;
+  }
+
+  .pie {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: conic-gradient(
+      #ff6384 0% calc(var(--p1) * 1%),
+      #36a2eb calc(var(--p1) * 1%) calc((var(--p1) + var(--p2)) * 1%),
+      #ffce56 calc((var(--p1) + var(--p2)) * 1%) 100%
+    );
+  }
+
+  .legend {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}

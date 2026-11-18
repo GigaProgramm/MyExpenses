@@ -9,6 +9,7 @@
     {% endif %}
 
     <form class="auth-form" method="post" action="{{ url_for('register') }}">
+        <input name="user_fio" placeholder="ФИО" autocomplete="user_fio" required>
         <input name="username" placeholder="Логин" autocomplete="username" required>
         <input name="password" type="password" placeholder="Пароль" autocomplete="new-password" required>
         <button type="submit">Зарегистрироваться</button>
