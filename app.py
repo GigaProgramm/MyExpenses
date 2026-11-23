@@ -50,6 +50,7 @@ class Expens(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"))
     expens_date = db.Column(db.String(20))
 
+
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
@@ -208,6 +209,7 @@ def category_list_building(user_category):
 def profile():
     user_category = current_user.user_category
 
+<<<<<<< Updated upstream
     return render_template("profile.html", user_category=user_category)
 
 @app.route("/delete_category", methods=["POST"])
@@ -232,6 +234,8 @@ def add_category():
             db.session.commit()
     return redirect(url_for("profile"))
 
+=======
+>>>>>>> Stashed changes
 @app.route("/statistic")
 @login_required
 def statistic():
