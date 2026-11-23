@@ -3,23 +3,25 @@
 {% block content %}
 <div class="container">
     <h1>Статистика</h1>
-        <ul class="expenses">
-            {% for category in categorys %}
-            <li>
-                <span class="expense-title">
-                    {% if category=="" %}Без категории{% else %}{{ category }}{% endif %}
-                </span>
-                <span class="expense-amount">{{ categorys[category] }} ₽</span>
-            {% else %}
-            <li class="empty">Пока нет расходов. Добавьте первый на странице мои расходы</li>
+
+    {% if categorys %}
+    <section class="stat-card">
+        <h2 class="section-title">По категориям</h2>
+        <ul class="stat-list">
+            {% for name, value in categorys.items() %}
+            <li class="stat-row-head">
+                <span class="stat-name">{% if name == "" %}Без категории{% else %}{{ name }}{% endif %}</span>
+                <span class="stat-amount">{{ value }} ₽</span>
+            </li>
             {% endfor %}
-            {% if categorys.values()|length!=0 %}
-            <li>
-            <span class="expense-title">
-                Всего: 
-            </span>
-            <span class="expense-amount">{{ categorys.values()|sum }} ₽</span>
-            {% endif %}
         </ul>
+        <div class="stat-total">
+            <span>Всего</span>
+            <span class="stat-amount">{{ categorys.values()|sum|round(2) }} ₽</span>
+        </div>
+    </section>
+    {% else %}
+    <p class="category-empty">Пока нет расходов. Добавьте первый на странице «Мои расходы».</p>
+    {% endif %}
 </div>
 {% endblock %}

@@ -1,27 +1,65 @@
 {% extends "base.html" %}
 
 {% block content %}
+{% set about = current_user.about_user %}
 <div class="container">
-  <h1>Личный кабинет</h1>
-  <h2 class="section-title">Пользовательские категории</h2>
-  {% if user_category %}
-  <ul class="category-list">
-    {% for category in user_category %}
-    <li>
-      <span>{{ category }}</span>
-      <form class="delete-form" method="post" action="{{ url_for('delete_category') }}">
-        <input type="hidden" name="category" value="{{ category }}">
-        <button type="submit" class="btn-del">Удалить</button>
-      </form>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="category-empty">Пока нет своих категорий</p>
-  {% endif %}
-  <form class="expense-form category-add" method="post" action="{{ url_for('add_category') }}">
-    <input name="new_category" placeholder="Новая категория" required>
-    <button type="submit">Добавить</button>
-  </form>
+    <h1>Личный кабинет</h1>
+
+    <div class="profile-grid">
+
+        <section class="profile-section">
+            <div class="user_data_block">
+                <div class="profile-head">
+                    <div class="profile-avatar" aria-hidden="true">
+                        {{ ((about.fio or about.email or "?")[0])|upper }}
+                    </div>
+                    <div>
+                        <h2 class="section-title">Личные данные</h2>
+                    </div>
+                </div>
+
+                <dl class="profile-fields">
+                    <div class="profile-field">
+                        <dt>ФИО</dt>
+                        <dd{% if not about.fio %} class="is-empty"{% endif %}>{{ about.fio or "не указано" }}</dd>
+                    </div>
+                    <div class="profile-field">
+                        <dt>Email</dt>
+                        <dd{% if not about.email %} class="is-empty"{% endif %}>{{ about.email or "не указано" }}</dd>
+                    </div>
+                    <div class="profile-field">
+                        <dt>Телефон</dt>
+                        <dd{% if not about.phone %} class="is-empty"{% endif %}>{{ about.phone or "не указано" }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="profile-section">
+            <h2 class="section-title">Пользовательские категории</h2>
+
+            {% if user_category %}
+            <ul class="category-list">
+                {% for category in user_category %}
+                <li>
+                    <span>{{ category }}</span>
+                    <form class="delete-form" method="post" action="{{ url_for('delete_category') }}">
+                        <input type="hidden" name="category" value="{{ category }}">
+                        <button type="submit" class="btn-del">Удалить</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="category-empty">Пока нет своих категорий. Добавьте первую ниже.</p>
+            {% endif %}
+
+            <form class="expense-form category-add" method="post" action="{{ url_for('add_category') }}">
+                <input name="new_category" placeholder="Новая категория" required>
+                <button type="submit">Добавить</button>
+            </form>
+        </section>
+
+    </div>
 </div>
 {% endblock %}

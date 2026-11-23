@@ -1,29 +1,39 @@
 {% extends "base.html" %}
 
 {% block content %}
-
 <div class="container">
-    <span class="expense-title">
-        {{ expens.title }}
-        <span class="expense-date">{{ expens.expens_date.split()[0] }}</span>
-    </span>
-    <span class="expense-amount">{{ expens.expens_count }} ₽</span>
-    <span class="expense-category">{{ expens.category }}</span>
     <h1>Редактирование</h1>
-        <form class="expense-form" method="post"
-            action="{{ url_for('edit', expens_id=expens.id) }}">
-            <input name="title" value="{{ expens.title }}" required>
-            <select name="category">
-                <option value="">Без категории</option>
-                {% for category in all_category %}
-                    <option value="{{ category }}" {% if category == expens.category %}selected{% endif %}>{{ category }}</option>
-                {% endfor %}
-            </select>
-            <input name="expens_date" type="date" value="{{ expens.expens_date.split()[0] if expens.expens_date else '' }}">
-            <input name="expens_count" type="number" min="0" step="0.01"
-                inputmode="decimal" value="{{ expens.expens_count }}">
-            <button type="submit">Изменить</button>
-        </form>
-</div>
 
+    <div class="expense-preview">
+        <span class="expense-preview-label">Сейчас</span>
+        <span class="expense-title">
+            {{ expens.title }}
+            {% if expens.expens_date %}
+            <span class="expense-date">{{ expens.expens_date.split()[0] }}</span>
+            {% endif %}
+        </span>
+        <span class="expense-amount">{{ expens.expens_count }} ₽</span>
+        {% if expens.category %}
+        <span class="expense-category">{{ expens.category }}</span>
+        {% endif %}
+    </div>
+
+    <form class="expense-form" method="post"
+          action="{{ url_for('edit', expens_id=expens.id) }}">
+        <input name="title" value="{{ expens.title }}" placeholder="Название" required>
+        <select name="category">
+            <option value="">Без категории</option>
+            {% for category in all_category %}
+            <option value="{{ category }}" {% if category == expens.category %}selected{% endif %}>{{ category }}</option>
+            {% endfor %}
+        </select>
+        <input name="expens_date" type="date"
+               value="{{ expens.expens_date.split()[0] if expens.expens_date else '' }}">
+        <input name="expens_count" type="number" min="0" step="0.01"
+               inputmode="decimal" placeholder="Сумма расходов" value="{{ expens.expens_count }}">
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <p class="back-link"><a href="{{ url_for('index') }}">Назад к расходам</a></p>
+</div>
 {% endblock %}

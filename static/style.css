@@ -1,25 +1,65 @@
-/* Светлая версия «посвежее»: живой, но не кислотный зелёный */
+/* =====================================================================
+   Учёт расходов — стили
+   Стиль: современный финтех-дашборд (белые карточки, мягкие границы,
+   крупные радиусы, один зелёный акцент, цифры с одинаковой шириной).
+
+   Оглавление
+   1. Токены (цвета, радиусы, тени)
+   2. База (reset, body, типографика, контейнер)
+   3. Общие компоненты (карточка, кнопки, поля форм, ошибка)
+   4. Шапка и навигация
+   5. Страница расходов
+   6. Вход и регистрация
+   7. Заглушки разделов
+   8. Личный кабинет
+   9. Диаграмма (тестовая)
+   10. Адаптив и доступность
+   ===================================================================== */
+
+
+/* ---------- 1. Токены ---------- */
 :root {
-  --bg: #fbfdfc;
+  /* Цвета */
+  --bg: #f7faf8;
   --surface: #f1f6f3;
+  --card: #ffffff;
   --ink: #16201b;
   --ink-soft: #66756d;
   --line: rgba(22, 32, 27, 0.09);
+  --line-strong: #c9d3cd;
+
   --accent: #2fc272;
   --accent-hover: #26ad63;
   --accent-active: #1f9654;
   --accent-text: #0f7a43;
   --accent-pale: #d6f3e3;
+  --accent-faint: #eaf8f0;
   --accent-ring: rgba(47, 194, 114, 0.35);
   --on-accent: #06251a;
+
   --danger: #d03a56;
   --danger-pale: rgba(208, 58, 86, 0.1);
   --danger-line: rgba(208, 58, 86, 0.42);
-  --radius: 12px;
+
+  /* Формы и размеры */
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --pill: 999px;
   --content-width: 1100px;
   --auth-width: 520px;
+
+  /* Тени */
+  --shadow-card: 0 1px 2px rgba(15, 60, 40, 0.05), 0 12px 32px rgba(15, 90, 55, 0.08);
+  --shadow-soft: 0 1px 2px rgba(15, 60, 40, 0.04), 0 6px 18px rgba(15, 90, 55, 0.06);
+  --shadow-accent: 0 8px 20px rgba(47, 194, 114, 0.35);
+
+  /* Шрифт */
+  --font: "Inter", "Helvetica Neue", Helvetica, Arial, "Segoe UI", system-ui, sans-serif;
 }
 
+
+/* ---------- 2. База ---------- */
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -28,15 +68,34 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
-  font-family: "Helvetica Neue", Helvetica, Arial, "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font);
   font-size: 1rem;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   background-color: var(--bg);
-  /* Заметная свежая «шапка» с мягким переходом в фон */
+  /* Мягкая зелёная «шапка», плавно переходящая в фон */
   background-image:
-    radial-gradient(ellipse 60% 40% at 85% 0%, rgba(120, 220, 190, 0.45) 0, transparent 70%),
-    linear-gradient(180deg, #b5ebcc 0%, #d9f5e5 210px, var(--bg) 440px);
+    radial-gradient(ellipse 60% 40% at 85% 0%, rgba(120, 220, 190, 0.4) 0, transparent 70%),
+    linear-gradient(180deg, #c5f0d7 0%, #e3f7ec 200px, var(--bg) 420px);
   background-repeat: no-repeat;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  padding: 0.05em 0 0.1em;
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .container {
@@ -45,27 +104,246 @@ body {
   padding: 3rem 1.25rem 4rem;
 }
 
-h1 {
-  margin: 0 0 1.75rem;
-  padding: 0.05em 0 0.1em;
-  font-size: clamp(2.2rem, 8vw, 3.3rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.04em;
+
+/* ---------- 3. Общие компоненты ---------- */
+
+/* 3.1 Карточка (белая подложка) */
+.expenses,
+.user_data_block,
+.placeholder {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* 3.2 Вторичные кнопки-таблетки */
+.btn-del,
+.btn-edit,
+.btn-logout {
+  display: inline-block;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: transparent;
   color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.btn-edit:hover,
+.btn-logout:hover {
+  transform: scale(1.03);
+  background: var(--accent-pale);
+  border-color: rgba(15, 122, 67, 0.4);
+  color: var(--accent-text);
+}
+
+.btn-del:hover {
+  transform: scale(1.03);
+  background: var(--danger-pale);
+  border-color: var(--danger-line);
+  color: var(--danger);
+}
+
+.btn-del:focus-visible,
+.btn-edit:focus-visible,
+.btn-logout:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* 3.3 Формы-панели */
+.expense-form,
+.auth-form {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+/* 3.4 Поля ввода */
+.expense-form input,
+.expense-form select,
+.auth-form input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #d3dbd6;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.4;
+  transition: box-shadow 0.15s;
+}
+
+.expense-form input::placeholder,
+.auth-form input::placeholder { color: #8b9a92; }
+
+.expense-form input:hover,
+.expense-form select:hover,
+.auth-form input:hover { box-shadow: inset 0 0 0 1px #9fb0a6; }
+
+.expense-form input:focus-visible,
+.expense-form select:focus-visible,
+.auth-form input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--accent-text), 0 0 0 4px var(--accent-ring);
+}
+
+.expense-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.75rem;
+  cursor: pointer;
+  background:
+    #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2366756d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 1rem center / 12px 8px;
+}
+
+/* 3.5 Главная кнопка — зелёная таблетка */
+.expense-form button,
+.auth-form button {
+  padding: 0.9rem 1.5rem;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--accent);
+  box-shadow: var(--shadow-accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+.expense-form button:hover,
+.auth-form button:hover {
+  background: var(--accent-hover);
+  transform: scale(1.02);
+}
+
+.expense-form button:active,
+.auth-form button:active {
+  background: var(--accent-active);
+  transform: scale(0.99);
+  box-shadow: 0 3px 8px rgba(47, 194, 114, 0.35);
+}
+
+.expense-form button:focus-visible,
+.auth-form button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* 3.6 Сообщение об ошибке */
+.error {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--danger-pale);
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+
+/* ---------- 4. Шапка и навигация ---------- */
+.topbar-wrap {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 0;
+}
+
+.topbar-wrap + .container { padding-top: 1.5rem; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.4rem 1.1rem 0.4rem 0.4rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  box-shadow: var(--shadow-soft);
+}
+
+.topbar-user {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
   overflow-wrap: anywhere;
 }
 
-/* ---------- Список ---------- */
+.topbar-user strong { color: var(--ink); font-weight: 700; }
+
+.logout-form { margin: 0; flex-shrink: 0; }
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.nav a {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform 0.1s, background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.nav a:hover {
+  transform: scale(1.03);
+  background: var(--accent-pale);
+  border-color: rgba(15, 122, 67, 0.4);
+  color: var(--accent-text);
+}
+
+.nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Текущий раздел — залитая таблетка */
+.nav a[aria-current="page"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 6px 16px rgba(47, 194, 114, 0.35);
+  color: var(--on-accent);
+}
+
+.nav a[aria-current="page"]:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+
+/* ---------- 5. Страница расходов ---------- */
 .expenses {
   counter-reset: row;
   list-style: none;
   margin: 0 0 1.75rem;
   padding: 0.5rem;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 10px 28px rgba(15, 90, 55, 0.1);
 }
 
 .expenses li {
@@ -74,11 +352,11 @@ h1 {
   align-items: center;
   gap: 0.75rem 1rem;
   padding: 0.75rem 0.9rem;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   transition: background 0.15s;
 }
 
-.expenses li:hover { background: #eaf8f0; }
+.expenses li:hover { background: var(--accent-faint); }
 
 /* Порядковый номер строки */
 .expenses li::before {
@@ -123,11 +401,10 @@ h1 {
   white-space: nowrap;
 }
 
-/* Категория — яркий, но чистый зелёный чип */
 .expense-category {
   flex-shrink: 0;
   padding: 0.3rem 0.9rem;
-  border-radius: 999px;
+  border-radius: var(--pill);
   background: var(--accent-pale);
   box-shadow: inset 0 0 0 1px rgba(15, 122, 67, 0.3);
   color: var(--accent-text);
@@ -138,59 +415,6 @@ h1 {
 
 .delete-form { margin: 0; flex-shrink: 0; }
 
-.btn-del {
-  padding: 0.4rem 0.9rem;
-  border: 1px solid #c3cdc7;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.3;
-  cursor: pointer;
-  transition: transform 0.1s, border-color 0.15s, color 0.15s, background 0.15s;
-}
-
-.btn-del:hover {
-  transform: scale(1.03);
-  background: var(--danger-pale);
-  border-color: var(--danger-line);
-  color: var(--danger);
-}
-
-.btn-del:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
-}
-
-.btn-edit {
-  padding: 0.4rem 0.9rem;
-  border: 1px solid #c3cdc7;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.3;
-  cursor: pointer;
-  transition: transform 0.1s, border-color 0.15s, color 0.15s, background 0.15s;
-  text-decoration: none;
-}
-
-.btn-edit:hover {
-  transform: scale(1.03);
-  background: var(--accent-pale);
-  border-color: rgba(15, 122, 67, 0.4);
-  color: var(--accent-text);
-}
-
-.btn-edit:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
-}
-
 .expenses li.empty {
   justify-content: center;
   padding: 1.5rem 1rem;
@@ -199,262 +423,56 @@ h1 {
 
 .expenses li.empty::before { display: none; }
 
-/* ---------- Форма ---------- */
-.expense-form {
-  display: grid;
-  gap: 0.75rem;
-  padding: 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
 
-.expense-form input,
-.expense-form select {
-  width: 100%;
-  min-height: 3rem;
-  padding: 0.7rem 1rem;
-  border: 0;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #d3dbd6;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.4;
-  transition: box-shadow 0.15s;
-}
-
-.expense-form input::placeholder { color: #8b9a92; }
-
-.expense-form input:hover,
-.expense-form select:hover { box-shadow: inset 0 0 0 1px #9fb0a6; }
-
-.expense-form input:focus-visible,
-.expense-form select:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 1.5px var(--accent-text), 0 0 0 4px var(--accent-ring);
-}
-
-.expense-form select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 2.75rem;
-  cursor: pointer;
-  background:
-    #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2366756d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    no-repeat right 1rem center / 12px 8px;
-}
-
-/* Главная кнопка — живая зелёная таблетка */
-.expense-form button {
-  padding: 0.9rem 1.5rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 8px 20px rgba(47, 194, 114, 0.35);
-  color: var(--on-accent);
-  font: inherit;
-  font-weight: 800;
-  line-height: 1.3;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-
-.expense-form button:hover {
-  background: var(--accent-hover);
-  transform: scale(1.02);
-}
-
-.expense-form button:active {
-  background: var(--accent-active);
-  transform: scale(0.99);
-  box-shadow: 0 3px 8px rgba(47, 194, 114, 0.35);
-}
-
-.expense-form button:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-@media (min-width: 560px) {
-  .expense-form { grid-template-columns: 1fr 1fr; }
-  .expense-form input[name="title"],
-  .expense-form input[name="expens_count"],
-  .expense-form button { grid-column: 1 / -1; }
-}
-
-/* Узкие экраны: номер и название в первой строке, остальное ниже */
-@media (max-width: 559px) {
-  .expenses li { flex-wrap: wrap; }
-  .expense-title { flex: 1 1 calc(100% - 1.5rem - 1rem); }
-  .expense-amount { min-width: 0; text-align: left; margin-left: calc(1.5rem + 1rem); }
-  .delete-form { margin-left: auto; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
-}
-
-/* ================================================
-   Страницы входа и регистрации + шапка пользователя
-   ================================================ */
-
-/* ---------- Шапка на главной ---------- */
-.topbar-wrap {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 0;
-}
-
-.topbar-wrap + .container { padding-top: 1.5rem; }
-
-.topbar {
+.expense-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 0.75rem 1rem;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Карточка «текущий расход» на странице редактирования */
+.expense-preview {
+  display: flex;
   flex-wrap: wrap;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0.4rem 1.1rem 0.4rem 0.4rem;
-  background: #fff;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(15, 90, 55, 0.08);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
 }
 
-.topbar-user {
-  margin: 0;
-  min-width: 0;
+.expense-preview-label {
+  flex-basis: 100%;
   color: var(--ink-soft);
-  font-size: 0.95rem;
-  overflow-wrap: anywhere;
-}
-
-.topbar-user strong {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.logout-form { margin: 0; flex-shrink: 0; }
-
-.btn-logout {
-  padding: 0.4rem 1rem;
-  border: 1px solid #c3cdc7;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
   font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.3;
-  cursor: pointer;
-  transition: transform 0.1s, border-color 0.15s, color 0.15s, background 0.15s;
+  font-weight: 600;
 }
 
-.btn-logout:hover {
-  transform: scale(1.03);
-  background: var(--accent-pale);
-  border-color: rgba(15, 122, 67, 0.4);
-  color: var(--accent-text);
-}
+.back-link { margin-top: 1.25rem; }
 
-.btn-logout:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
-}
 
-/* ---------- Карточка авторизации ---------- */
+/* ---------- 6. Вход и регистрация ---------- */
 .container.auth {
   max-width: var(--auth-width);
   padding-top: 4rem;
 }
 
-.auth-form {
-  display: grid;
-  gap: 0.75rem;
-  padding: 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
+.auth-form button { margin-top: 0.25rem; }
 
-.auth-form input {
-  width: 100%;
-  min-height: 3rem;
-  padding: 0.7rem 1rem;
-  border: 0;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #d3dbd6;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.4;
-  transition: box-shadow 0.15s;
-}
-
-.auth-form input::placeholder { color: #8b9a92; }
-
-.auth-form input:hover { box-shadow: inset 0 0 0 1px #9fb0a6; }
-
-.auth-form input:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 1.5px var(--accent-text), 0 0 0 4px var(--accent-ring);
-}
-
-.auth-form button {
-  margin-top: 0.25rem;
-  padding: 0.9rem 1.5rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 8px 20px rgba(47, 194, 114, 0.35);
-  color: var(--on-accent);
-  font: inherit;
-  font-weight: 800;
-  line-height: 1.3;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-}
-
-.auth-form button:hover {
-  background: var(--accent-hover);
-  transform: scale(1.02);
-}
-
-.auth-form button:active {
-  background: var(--accent-active);
-  transform: scale(0.99);
-  box-shadow: 0 3px 8px rgba(47, 194, 114, 0.35);
-}
-
-.auth-form button:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-/* Сообщение об ошибке */
-.error {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--danger-pale);
-  border: 1px solid var(--danger-line);
-  border-radius: 8px;
-  color: var(--danger);
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-/* Ссылка под формой */
-.auth-link {
+.auth-link,
+.back-link {
   margin: 1.25rem 0 0;
   text-align: center;
   color: var(--ink-soft);
   font-size: 0.95rem;
 }
 
-.auth-link a {
+.auth-link a,
+.back-link a {
   color: var(--accent-text);
   font-weight: 700;
   text-decoration: none;
@@ -462,72 +480,25 @@ h1 {
   transition: border-color 0.15s, color 0.15s;
 }
 
-.auth-link a:hover {
+.auth-link a:hover,
+.back-link a:hover {
   color: var(--accent-active);
   border-bottom-color: var(--accent-active);
 }
 
-.auth-link a:focus-visible {
+.auth-link a:focus-visible,
+.back-link a:focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 3px;
   border-radius: 2px;
 }
 
-/* ================================================
-   Меню разделов и страницы-заглушки
-   ================================================ */
 
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.nav a {
-  padding: 0.55rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.3;
-  text-decoration: none;
-  transition: transform 0.1s, background 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.nav a:hover {
-  transform: scale(1.03);
-  background: var(--accent-pale);
-  border-color: rgba(15, 122, 67, 0.4);
-  color: var(--accent-text);
-}
-
-/* Текущий раздел — залитая зелёная таблетка */
-.nav a[aria-current="page"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 6px 16px rgba(47, 194, 114, 0.35);
-  color: var(--on-accent);
-}
-
-.nav a[aria-current="page"]:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-.nav a:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-/* Заглушка раздела */
+/* ---------- 7. Заглушки разделов ---------- */
 .placeholder {
   padding: 3rem 1.5rem;
-  background: #fff;
   border: 2px dashed rgba(15, 122, 67, 0.3);
-  border-radius: var(--radius);
+  box-shadow: none;
   text-align: center;
 }
 
@@ -538,24 +509,92 @@ h1 {
   letter-spacing: -0.02em;
 }
 
-.placeholder-text {
-  margin: 0.4rem 0 0;
-  color: var(--ink-soft);
-}
-/* ================================================
-   Личный кабинет
-   ================================================ */
+.placeholder-text { margin: 0.4rem 0 0; color: var(--ink-soft); }
 
-.section-title {
-  margin: 0 0 1rem;
-  font-size: 1.35rem;
+
+/* ---------- 8. Личный кабинет ---------- */
+
+/* Сетка: слева личные данные, справа категории */
+.profile-grid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.profile-section { min-width: 0; }
+
+/* 8.1 Карточка с личными данными */
+.user_data_block {
+  margin: 0 0 1.75rem;
+  padding: 1.5rem;
+}
+
+.profile-grid .user_data_block { margin-bottom: 0; }
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-head .section-title { margin: 0; }
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--shadow-accent);
+  color: var(--on-accent);
+  font-size: 1.4rem;
   font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+  line-height: 1;
 }
 
-/* Категории — стопка белых карточек */
+.profile-sub {
+  margin: 0.1rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+/* Строки «название — значение» */
+.profile-fields { margin: 0; }
+
+.profile-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-field:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.profile-field dt {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.profile-field dd {
+  margin: 0;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Значение не указано */
+.profile-field dd.is-empty { color: var(--ink-soft); font-weight: 400; }
+
+/* 8.2 Категории */
 .category-list {
   display: flex;
   flex-direction: column;
@@ -570,12 +609,11 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1rem;
-  padding: 0.9rem 1.1rem;
-  background: #fff;
+  padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 6px 18px rgba(15, 90, 55, 0.08);
-  color: var(--ink);
+  box-shadow: var(--shadow-soft);
   font-weight: 700;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -584,18 +622,98 @@ h1 {
 
 .category-list li:hover {
   transform: translateX(3px);
-  background: #eaf8f0;
+  background: var(--accent-faint);
   color: var(--accent-text);
 }
 
 .category-empty {
   margin: 0;
+  padding: 1.5rem 1rem;
+  border: 2px dashed rgba(15, 122, 67, 0.3);
+  border-radius: var(--radius);
   color: var(--ink-soft);
+  text-align: center;
 }
 
-/* Форма добавления категории: поле и кнопка на всю ширину, отступ от списка */
-.category-add { margin-top: 1.25rem; }
+/* Форма добавления: поле и кнопка в одну строку */
+.category-add {
+  grid-template-columns: 1fr;
+  margin-top: 1.25rem;
+}
 
+
+/* ---------- 9. Статистика ---------- */
+.stat-card {
+  min-width: 0;
+  padding: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Список категорий */
+.stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.stat-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.stat-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stat-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-weight: 800;
+}
+
+
+/* ---------- 10. Адаптив и доступность ---------- */
 @media (min-width: 560px) {
-  .category-add input[name="new_category"] { grid-column: 1 / -1; }
+  /* Форма расходов: две колонки, длинные поля на всю ширину */
+  .expense-form { grid-template-columns: 1fr 1fr; }
+  .expense-form input[name="title"],
+  .expense-form input[name="expens_count"],
+  .expense-form button { grid-column: 1 / -1; }
+
+  /* Добавление категории: поле + кнопка в строку */
+  .category-add { grid-template-columns: 1fr auto; }
+  .category-add input[name="new_category"],
+  .category-add button { grid-column: auto; }
+}
+
+@media (min-width: 860px) {
+  .profile-grid { grid-template-columns: 340px 1fr; }
+}
+
+/* Узкие экраны: номер и название в первой строке, остальное ниже */
+@media (max-width: 559px) {
+  .expenses li { flex-wrap: wrap; }
+  .expense-title { flex: 1 1 calc(100% - 1.5rem - 1rem); }
+  .expense-amount { min-width: 0; text-align: left; margin-left: calc(1.5rem + 1rem); }
+  .expense-actions { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }
