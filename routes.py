@@ -4,7 +4,7 @@ from flask import abort, redirect, render_template, request, url_for
 from flask_login import (current_user, login_required,
                          login_user, logout_user)
 from sqlalchemy.exc import IntegrityError
-from config import app, db, ABOUT_FIELDS,common_category
+from config import app, db, get_about_fields, get_common_category, get_random_advice
 from models import User,Expens
 
 @app.route("/register", methods=["GET", "POST"])
@@ -18,7 +18,7 @@ def register():
 
         about_user = {
             field: (request.form.get(f"about_{field}", "").strip() or None)
-            for field in ABOUT_FIELDS
+            for field in get_about_fields
         }
 
         user = User(username=username, about_user=about_user, user_category=[])
@@ -93,7 +93,7 @@ def index():
     query = db.select(Expens).filter_by(user_id=current_user.id)
     expenses = db.session.scalars(query).all()
 
-    return render_template("index.html", expenses=expenses, all_category=all_category)
+    return render_template("index.html", expenses=expenses, all_category=all_category, random_advice=get_random_advice())
 
 
 @app.route("/delete/<int:expens_id>", methods=["POST"])
@@ -188,9 +188,8 @@ def statistic():
 
 
 def category_list_building(user_category):
-    global common_category
     all_category = []
-    for i in common_category:
+    for i in get_common_category():
         all_category.append(i)
     if user_category:
         for i in user_category:

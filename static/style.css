@@ -36,6 +36,7 @@
   --accent-faint: #eaf8f0;
   --accent-ring: rgba(47, 194, 114, 0.35);
   --on-accent: #06251a;
+  --accent-advice: #2fc777
 
   --danger: #d03a56;
   --danger-pale: rgba(208, 58, 86, 0.1);
@@ -454,6 +455,21 @@ h1 {
 
 .back-link { margin-top: 1.25rem; }
 
+/* Блок «Случайный совет» */
+.advice {
+  margin: -0.5rem 0 1.25rem;
+  color: var(--accent-advice);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--accent);
+}
+
+.advice-label {
+  color: var(--accent-text);
+  font-weight: 700;
+}
 
 /* ---------- 6. Вход и регистрация ---------- */
 .container.auth {
