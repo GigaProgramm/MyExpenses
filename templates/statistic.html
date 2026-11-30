@@ -4,24 +4,145 @@
 <div class="container">
     <h1>Статистика</h1>
 
-    {% if categorys %}
-    <section class="stat-card">
-        <h2 class="section-title">По категориям</h2>
+    <form class="period-form" method="get" action="{{ url_for('statistic') }}">
+        <label class="period-label">
+            <span>Период</span>
+            <select name="period" id="periodSelect">
+                <option value="all"     {% if period == 'all' %}selected{% endif %}>За всё время</option>
+                <option value="month"   {% if period == 'month' %}selected{% endif %}>Текущий месяц</option>
+                <option value="30days"  {% if period == '30days' %}selected{% endif %}>Последние 30 дней</option>
+                <option value="year"    {% if period == 'year' %}selected{% endif %}>Текущий год</option>
+                <option value="custom"  {% if period == 'custom' %}selected{% endif %}>Свой период</option>
+            </select>
+        </label>
+
+        <div class="custom-dates" id="customDates" {% if period != 'custom' %}hidden{% endif %}>
+            <label class="period-label">
+                <span>С</span>
+                <input type="date" name="date_from" value="{{ date_from }}">
+            </label>
+            <label class="period-label">
+                <span>По</span>
+                <input type="date" name="date_to" value="{{ date_to }}">
+            </label>
+        </div>
+
+        <button type="submit">Применить</button>
+    </form>
+
+    {% if records_count %}
+    <p class="stat-caption">
+        Показано: <strong>{{ records_count }}</strong>
+        {{ 'запись' if records_count == 1 else ('записи' if records_count < 5 else 'записей') }}
+        {{ period_label }} на сумму <strong>{{ total }} ₽</strong>
+    </p>
+
+    <div class="charts-grid">
+        <section class="stat-card">
+            <h2 class="section-title">Распределение по категориям</h2>
+            <div class="pie-wrap">
+                <canvas id="pieChart" aria-label="Круговая диаграмма расходов по категориям" role="img"></canvas>
+            </div>
+        </section>
+
+        <section class="stat-card">
+            <h2 class="section-title">Динамика по дням</h2>
+            <div class="bar-wrap">
+                <canvas id="barChart" aria-label="Столбчатая диаграмма расходов по дням" role="img"></canvas>
+            </div>
+        </section>
+    </div>
+
+    <section class="stat-card stat-card--list">
+        <h2 class="section-title">Суммы по категориям</h2>
         <ul class="stat-list">
             {% for name, value in categorys.items() %}
             <li class="stat-row-head">
                 <span class="stat-name">{% if name == "" %}Без категории{% else %}{{ name }}{% endif %}</span>
-                <span class="stat-amount">{{ value }} ₽</span>
+                <span class="stat-amount">{{ value|round(2) }} ₽</span>
             </li>
             {% endfor %}
         </ul>
         <div class="stat-total">
             <span>Всего</span>
-            <span class="stat-amount">{{ categorys.values()|sum|round(2) }} ₽</span>
+            <span class="stat-amount">{{ total }} ₽</span>
         </div>
     </section>
     {% else %}
-    <p class="category-empty">Пока нет расходов. Добавьте первый на странице «Мои расходы».</p>
+    <p class="category-empty">Нет расходов за выбранный период.</p>
     {% endif %}
 </div>
+
+<script>
+    document.getElementById('periodSelect').addEventListener('change', function () {
+        document.getElementById('customDates').hidden = this.value !== 'custom';
+    });
+</script>
+
+{% if records_count %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const palette = [
+        "#2fc272", "#2fb7c2", "#c2a92f", "#c25f2f", "#8f2fc2",
+        "#2f5ec2", "#c22f95", "#6b8e3e", "#c2782f", "#3ec2a0",
+        "#b85c5c", "#5c86b8", "#7a5cb8", "#b87a5c", "#5cb87a"
+    ];
+    const money = (v) => v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
+
+    const pieLabels = {{ pie_labels|tojson }};
+    const pieValues = {{ pie_values|tojson }};
+    const barLabels = {{ bar_labels|tojson }};
+    const barValues = {{ bar_values|tojson }};
+
+    new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: {
+            labels: pieLabels,
+            datasets: [{
+                data: pieValues,
+                backgroundColor: pieLabels.map((_, i) => palette[i % palette.length]),
+                borderColor: '#fff',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 14, padding: 12 } },
+                tooltip: { callbacks: { label: (ctx) => ctx.label + ': ' + money(ctx.parsed) } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: barLabels,
+            datasets: [{
+                label: 'Расходы',
+                data: barValues,
+                backgroundColor: '#2fc272',
+                hoverBackgroundColor: '#26ad63',
+                borderRadius: 6,
+                maxBarThickness: 42,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
+                y: { beginAtZero: true, ticks: { callback: (v) => v.toLocaleString('ru-RU') } }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: (ctx) => money(ctx.parsed.y) } }
+            }
+        }
+    });
+})();
+</script>
+{% endif %}
 {% endblock %}

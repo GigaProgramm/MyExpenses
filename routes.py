@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import abort, redirect, render_template, request, url_for
 from flask_login import (current_user, login_required,
@@ -18,7 +18,7 @@ def register():
 
         about_user = {
             field: (request.form.get(f"about_{field}", "").strip() or None)
-            for field in get_about_fields
+            for field in get_about_fields()
         }
 
         user = User(username=username, about_user=about_user, user_category=[])
@@ -176,15 +176,100 @@ def add_category():
 @app.route("/statistic")
 @login_required
 def statistic():
+    period = request.args.get("period", "all")
+    date_from_str = request.args.get("date_from", "")
+    date_to_str = request.args.get("date_to", "")
+
     query = db.select(Expens).filter_by(user_id=current_user.id)
     expenses = db.session.scalars(query).all()
+
+    today = datetime.now().date()
+    start_date = None
+    end_date = None
+    period_label = "за всё время"
+
+    if period == "month":
+        start_date = today.replace(day=1)
+        end_date = today
+        period_label = "за текущий месяц"
+    elif period == "30days":
+        start_date = today - timedelta(days=30)
+        end_date = today
+        period_label = "за последние 30 дней"
+    elif period == "year":
+        start_date = today.replace(month=1, day=1)
+        end_date = today
+        period_label = "за текущий год"
+    elif period == "custom":
+        period_label = "за выбранный период"
+        if date_from_str:
+            try:
+                start_date = datetime.strptime(date_from_str, "%Y-%m-%d").date()
+            except ValueError:
+                start_date = None
+        if date_to_str:
+            try:
+                end_date = datetime.strptime(date_to_str, "%Y-%m-%d").date()
+            except ValueError:
+                end_date = None
+
+    filtered = []
+    for expens in expenses:
+        exp_date = parse_expens_date(expens.expens_date)
+        if start_date and (exp_date is None or exp_date < start_date):
+            continue
+        if end_date and (exp_date is None or exp_date > end_date):
+            continue
+        filtered.append(expens)
+
     categorys = {}
-    for expens in expenses:
-        categorys[expens.category]=0
-    for expens in expenses:
-        categorys[expens.category]+=expens.expens_count
-        
-    return render_template("statistic.html",categorys=categorys)
+    for expens in filtered:
+        key = expens.category or ""
+        categorys[key] = categorys.get(key, 0) + expens.expens_count
+
+    by_date = {}
+    for expens in filtered:
+        exp_date = parse_expens_date(expens.expens_date)
+        if exp_date is None:
+            continue
+        key = exp_date.strftime("%Y-%m-%d")
+        by_date[key] = by_date.get(key, 0) + expens.expens_count
+
+    sorted_dates = sorted(by_date.items())
+    bar_labels = [d for d, _ in sorted_dates]
+    bar_values = [round(v, 2) for _, v in sorted_dates]
+
+    pie_labels = ["Без категории" if k == "" else k for k in categorys.keys()]
+    pie_values = [round(v, 2) for v in categorys.values()]
+    total = round(sum(categorys.values()), 2)
+
+    return render_template(
+        "statistic.html",
+        categorys=categorys,
+        total=total,
+        period=period,
+        period_label=period_label,
+        date_from=date_from_str,
+        date_to=date_to_str,
+        bar_labels=bar_labels,
+        bar_values=bar_values,
+        pie_labels=pie_labels,
+        pie_values=pie_values,
+        records_count=len(filtered),
+    )
+
+
+def parse_expens_date(value):
+    """Приводит поле expens_date (хранится как строка) к date."""
+    if not value:
+        return None
+    if hasattr(value, "date"):
+        return value.date()
+    text = str(value)[:10]
+    try:
+        return datetime.strptime(text, "%Y-%m-%d").date()
+    except ValueError:
+        return None
 
 
 def category_list_building(user_category):
